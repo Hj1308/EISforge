@@ -2,11 +2,11 @@
 Band Edge & Mott-Schottky Calculator
 =====================================
 Computes semiconductor band edge positions (Ecb, Evb) from:
-  1. Butler-Ginley empirical formula:  Ecb_vacuum = χ - E_NHE_OFFSET - 0.5·Eg
+  1. Butler-Ginley empirical formula:  Ecb_vacuum = χ - EC_REF_VAC - 0.5·Eg
   2. Mott-Schottky analysis:  1/C² vs V → Vfb, Nd, semiconductor type
 
 All energies are in eV.  Potentials are in V.
-Vacuum reference: E_NHE_OFFSET = 4.5 eV (conventional absolute scale).
+Vacuum reference: EC_REF_VAC = 4.50 eV (empirical formula); NHE conversion: E_NHE_OFFSET = 4.44 eV (Trasatti/IUPAC).
 Nernst slope: NERNST_SLOPE = 0.05916 V/pH (at 25 °C)
 
 Reference
@@ -36,7 +36,8 @@ from scipy import stats as _stats
 # ── exported constants ────────────────────────────────────────────────────────
 
 #: NHE vs. vacuum reference (eV) — conventional absolute scale
-E_NHE_OFFSET: float = 4.5
+E_NHE_OFFSET: float = 4.44   # eV, absolute NHE vs vacuum (Trasatti/IUPAC)
+EC_REF_VAC: float = 4.50     # eV, vacuum reference of the empirical band-edge formula
 
 #: Nernst slope at 25 °C: 2.303·RT/F (V/pH)
 NERNST_SLOPE: float = 0.05916
@@ -230,7 +231,7 @@ class BandEdgeCalculator:
             Evb_vacuum = Ecb_vacuum + Eg
             Ecb_NHE   = Ecb_vacuum - E_NHE_OFFSET   (NHE = vacuum − 4.5 eV)
 
-        Note: E_NHE_OFFSET (4.5 eV) is the conventional absolute NHE scale;
+        Note: E_NHE_OFFSET (4.44 eV) is the absolute NHE scale (Trasatti/IUPAC);
         this is a single subtraction — NOT a double-subtraction of 4.5 + 4.44.
 
         Parameters
@@ -257,7 +258,7 @@ class BandEdgeCalculator:
             )
 
         # Core Butler-Ginley
-        Ecb_vac = chi - E_NHE_OFFSET - 0.5 * Eg
+        Ecb_vac = chi - EC_REF_VAC - 0.5 * Eg
         Evb_vac = Ecb_vac + Eg
 
         # NHE: E_CB(NHE) = E_CB(vacuum) - E_NHE_OFFSET
@@ -398,7 +399,7 @@ class BandEdgeCalculator:
         chi: float,
         Eg: float,
         material: str = "Custom",
-        Ec_ref: float = E_NHE_OFFSET,
+        Ec_ref: float = EC_REF_VAC,
     ) -> BandEdgeResult:
         """
         Legacy method: compute band edges directly from chi and Eg.
