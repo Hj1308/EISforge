@@ -369,3 +369,4 @@ A `CITATION.cff` file is included for automatic citation parsing by GitHub and Z
 ## License
 
 MIT — free to use, modify, and distribute. **Citation is requested** for any academic or research use (see Citation and Attribution above).
+
